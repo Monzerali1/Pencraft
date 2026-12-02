@@ -1,0 +1,6 @@
+{
+  "name": "PenCraft",
+  "description": "English spelling, sentence crafting, and composition mastery app from Pre-A1 to C2 (IELTS/TOEFL) with adaptive placement, spaced repetition, AI Writing Coach, and COPPA-safe Kids Mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

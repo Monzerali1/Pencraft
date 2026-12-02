@@ -1,0 +1,159 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner profile storing CEFR placement, age track, XP, streak, and guardian consent.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Learner or guardian display name." },
+        "ageTrack": { "type": "string", "enum": ["KIDS_3_9", "TEENS_10_14", "YOUTH_15_18", "ADULT_PRO"] },
+        "cefrLevel": { "type": "string", "enum": ["PRE_A1", "A1", "A2", "B1", "B2", "C1", "C2"] },
+        "masteryScore": { "type": "integer", "description": "Current unit mastery percentage (0-100)." },
+        "xp": { "type": "integer", "description": "Total earned experience points." },
+        "streakDays": { "type": "integer", "description": "Consecutive daily learning streak." },
+        "dailyGoalMinutes": { "type": "integer", "description": "Daily target minutes." },
+        "parentalConsentGranted": { "type": "boolean", "description": "COPPA/GDPR-K guardian approval flag." },
+        "placementCompleted": { "type": "boolean", "description": "Whether adaptive placement test was completed." },
+        "completedLessonIds": { "type": "array", "description": "List of completed curriculum lesson IDs." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "ageTrack",
+        "cefrLevel",
+        "masteryScore",
+        "xp",
+        "streakDays",
+        "dailyGoalMinutes",
+        "parentalConsentGranted",
+        "placementCompleted",
+        "completedLessonIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReviewCard": {
+      "title": "ReviewCard",
+      "description": "FSRS/SM-2 spaced repetition card and weak-word dictionary item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "term": { "type": "string" },
+        "phoneticBreakdown": { "type": "string" },
+        "meaningAr": { "type": "string" },
+        "exampleSentence": { "type": "string" },
+        "sourceSkill": { "type": "string", "enum": ["SPELLING", "GRAMMAR", "WRITING", "VOCAB"] },
+        "cefrLevel": { "type": "string", "enum": ["PRE_A1", "A1", "A2", "B1", "B2", "C1", "C2"] },
+        "easeFactor": { "type": "number" },
+        "intervalDays": { "type": "integer" },
+        "repetitions": { "type": "integer" },
+        "lapses": { "type": "integer" },
+        "weak": { "type": "boolean" },
+        "nextReviewEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "term",
+        "phoneticBreakdown",
+        "meaningAr",
+        "exampleSentence",
+        "sourceSkill",
+        "cefrLevel",
+        "easeFactor",
+        "intervalDays",
+        "repetitions",
+        "lapses",
+        "weak",
+        "nextReviewEpochMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WritingEntry": {
+      "title": "WritingEntry",
+      "description": "User-authored composition, journal, or IELTS/TOEFL mock essay with AI feedback.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "mode": {
+          "type": "string",
+          "enum": ["JOURNAL", "FORMAL_EMAIL", "DESCRIPTIVE_ESSAY", "ACADEMIC_ESSAY", "REPORT_CV", "ACADEMIC_RESEARCH", "CREATIVE_STORY", "IELTS_TASK1", "IELTS_TASK2", "TOEFL_INTEGRATED", "TOEFL_DISCUSSION"]
+        },
+        "planNotes": { "type": "string" },
+        "draftText": { "type": "string" },
+        "aiSummary": { "type": "string" },
+        "estimatedBand": { "type": "string" },
+        "spellingScore": { "type": "integer" },
+        "grammarScore": { "type": "integer" },
+        "cohesionScore": { "type": "integer" },
+        "wordCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "title",
+        "mode",
+        "planNotes",
+        "draftText",
+        "aiSummary",
+        "estimatedBand",
+        "spellingScore",
+        "grammarScore",
+        "cohesionScore",
+        "wordCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChildProfile": {
+      "title": "ChildProfile",
+      "description": "COPPA-compliant guardian-managed child profile for ages 3-9.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "nickname": { "type": "string" },
+        "ageYears": { "type": "integer" },
+        "stars": { "type": "integer" },
+        "masteredLetters": { "type": "array" },
+        "sessionLimitMinutes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "nickname",
+        "ageYears",
+        "stars",
+        "masteredLetters",
+        "sessionLimitMinutes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Primary learner profile and progress document."
+    },
+    "/users/{userId}/review_cards/{cardId}": {
+      "schema": { "$ref": "#/entities/ReviewCard" },
+      "description": "FSRS spaced repetition cards and weak words dictionary."
+    },
+    "/users/{userId}/writing_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/WritingEntry" },
+      "description": "Saved compositions, journals, and IELTS/TOEFL essays."
+    },
+    "/users/{userId}/child_profiles/{childId}": {
+      "schema": { "$ref": "#/entities/ChildProfile" },
+      "description": "Guardian-managed child profiles for Kids Mode (3-9 years)."
+    }
+  }
+}

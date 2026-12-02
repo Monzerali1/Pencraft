@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-pencraft-826ffd34-f85e-43ec-9e37-c3d903625913</string>
+    <string name="recaptcha_site_key" translatable="false">6LcD8TwuAAAAAKQPOcFdRDwicvSVK2PsIeoOe2va</string>
+</resources>
