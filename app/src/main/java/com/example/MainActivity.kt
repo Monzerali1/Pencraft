@@ -78,6 +78,7 @@ import com.example.ui.onGoogleSignInClicked
 import com.example.ui.signOutUser
 import com.example.ui.theme.PenCraftTheme
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -132,11 +133,35 @@ fun PenCraftRoot(
     onToggleHighContrast: (Boolean) -> Unit,
     onSelectLocalAccount: (String) -> Unit
 ) {
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-    DisposableEffect(Unit) {
-        val listener = FirebaseAuth.AuthStateListener { auth -> currentUser = auth.currentUser }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
+    val context = LocalContext.current
+    val isFirebaseAvailable = remember(context) {
+        try {
+            FirebaseApp.getApps(context).isNotEmpty()
+        } catch (_: Exception) {
+            false
+        }
+    }
+    var currentUser by remember {
+        mutableStateOf(
+            if (isFirebaseAvailable) {
+                try {
+                    Firebase.auth.currentUser
+                } catch (_: Exception) {
+                    null
+                }
+            } else {
+                null
+            }
+        )
+    }
+    DisposableEffect(isFirebaseAvailable) {
+        if (!isFirebaseAvailable) {
+            onDispose {}
+        } else {
+            val listener = FirebaseAuth.AuthStateListener { auth -> currentUser = auth.currentUser }
+            Firebase.auth.addAuthStateListener(listener)
+            onDispose { Firebase.auth.removeAuthStateListener(listener) }
+        }
     }
 
     val user = currentUser
@@ -156,7 +181,17 @@ fun PenCraftRoot(
             onToggleDyslexiaFont = onToggleDyslexiaFont,
             onToggleHighContrast = onToggleHighContrast,
             onSelectLocalAccount = onSelectLocalAccount,
-            onAuthStateUpdated = { currentUser = Firebase.auth.currentUser }
+            onAuthStateUpdated = {
+                currentUser = if (isFirebaseAvailable) {
+                    try {
+                        Firebase.auth.currentUser
+                    } catch (_: Exception) {
+                        null
+                    }
+                } else {
+                    null
+                }
+            }
         )
     }
 }

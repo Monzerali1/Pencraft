@@ -8,6 +8,7 @@ import com.example.data.model.SuggestedWeakWord
 import com.example.data.model.WritingIssue
 import com.example.data.model.WritingMode
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.Schema
 import com.google.firebase.ai.type.generationConfig
@@ -70,6 +71,20 @@ class AiCoachRepository {
         planNotes: String
     ): Result<AiWritingAnalysis> {
         return try {
+            val firebaseReady = try {
+                FirebaseApp.getInstance()
+                true
+            } catch (_: Exception) {
+                false
+            }
+            if (!firebaseReady) {
+                val msg = if (language == AppLanguage.AR) {
+                    "المدرب الذكي السحابي غير مفعّل في نسخة APK المستقلة؛ يمكنك متابعة التخطيط والكتابة وقائمة المراجعة الذاتية محليًا."
+                } else {
+                    "Cloud AI Coach is unavailable in this standalone APK build; continue planning, drafting, and self-editing locally."
+                }
+                return Result.failure(Exception(msg))
+            }
             val feedbackLang = if (language == AppLanguage.AR) {
                 "Write explanations, summary, and nextFocusTip in clear Arabic (keeping English examples/terms in English)."
             } else {
